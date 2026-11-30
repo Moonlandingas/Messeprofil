@@ -20,7 +20,8 @@ Felter per produkt (nøkkel = WordPress-id som streng):
   d     norsk beskrivelse (avsnitt skilt med blank linje)
   s     størrelser, f.eks. ["240×230","300×230"] (cm)
   wmin/wmax  vekt-spenn i kg (null hvis ukjent)
-  v     antall varianter (uten rene «Print»-SKU-er)
+  v     antall ekte modellvarianter (ikke SKU-er: «without print» og Print-SKU-er teller ikke)
+  led   true hvis de to variantene er med/uten LED
   ean   første EAN i familien
   imgs  lokale bildestier under bilder/ (første = hovedbilde)
   acc   tilbehør [{n: norsk navn, img: lokal sti|null, id: wp-id hvis tilbehøret finnes som eget produkt}]
@@ -64,6 +65,12 @@ if os.path.exists(p_old):
 # PRODS fra butikk.html (for navn + rekkefølge)
 src = open(os.path.join(ROOT, 'butikk.html'), encoding='utf-8').read()
 prods = json.loads(re.search(r'const PRODS\s*=\s*(\[.*?\]);', src, re.S).group(1))
+
+def modellnavn(n):
+    n = re.sub(r'\s*\((without print|bez wydruku)\)', '', n, flags=re.I)
+    n = re.sub(r'\s*[-–]?\s*(single|double)[\s-]?sided( print)?', '', n, flags=re.I)
+    return re.sub(r'\s+', ' ', n).strip().lower()
+
 
 def is_print_sku(name):
     n = name.lower()
@@ -169,15 +176,27 @@ for p in prods:
     ss = bool(re.search(r'single[\s-]?sided|singlesided|jednostronn', joined))
     wpr = bool(re.search(r'without print|bez wydruku', joined))
     d = desc_no.get(g) or (old.get(wp) or {}).get('d') or ''
+    modeller = sorted(set(modellnavn(n) for n in names if not is_print_sku(n))) or [g]
     data[wp] = {
         'g': g, 'pt': pt, 'd': d,
         's': (sizes_from(n for n in names if not is_print_sku(n)) or sizes_from(names)
               or (old.get(wp) or {}).get('s') or widths_from(n for n in names if not is_print_sku(n))),
         'wmin': min(weights) if weights else None,
         'wmax': max(weights) if weights else None,
-        'v': len(real), 'ean': ean,
-        'imgs': imgs, 'acc': acc, 'ds': ds, 'ss': ss, 'wp': wpr,
+        'v': 0, 'ean': ean,
+        'imgs': imgs, 'acc': acc, 'ds': ds, 'ss': ss, 'wp': wpr, '_mod': modeller,
     }
+
+# Varianter: ekte modeller, ikke SKU-er. «(without print)» og enkelt-/dobbeltsidig er samme modell.
+# 'led' = modellen finnes i nøyaktig to varianter: med og uten LED.
+for wp, p in data.items():
+    mod = p.pop('_mod', None)
+    if mod is None:
+        continue
+    p['v'] = max(len(mod), len(p.get('s') or []))
+    if len(mod) == 2 and ('led' in mod[0].split()) != ('led' in mod[1].split()) \
+            and mod[0].replace(' led', '') == mod[1].replace(' led', ''):
+        p['led'] = True
 
 # Hovedbilde: valgt av import/velg-hovedbilde.py (bilde MED trykk/design først, ikke stativ/ramme)
 try:

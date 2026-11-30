@@ -44,7 +44,7 @@ def kort(p):
     if s:
         var = ', '.join(s[:4]) + (' …' if len(s) > 4 else '') + unit(s[0])
     elif p[4] > 1:
-        var = f'{p[4]} varianter/størrelser'
+        var = f'{p[4]} varianter'
     pgv = PG.get(wp, ['', '', 0]); U = grp.get(pgv[0]); u = U and next((x for x in U['u'] if x['s'] == pgv[1]), None)
     return ('<article class="pcard"><a class="im" href="../produkt.html?id=%s"><img loading="lazy" src="../bilder/%s" alt="%s"></a>'
             '<div class="bd"><span class="cat">%s</span><h3><a href="../produkt.html?id=%s">%s</a></h3>%s'
