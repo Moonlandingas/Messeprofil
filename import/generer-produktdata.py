@@ -72,6 +72,12 @@ def modellnavn(n):
     return re.sub(r'\s+', ' ', n).strip().lower()
 
 
+try:
+    KAT_ALIAS = json.load(open(os.path.join(IMP, 'kategori-alias.json'), encoding='utf-8'))['alias']
+except FileNotFoundError:
+    KAT_ALIAS = {}
+
+
 def is_print_sku(name):
     n = name.lower()
     return bool(re.match(r'^\s*(print|wydruk|stampa|druck)\b', n)) or 'set of prints' in n
@@ -130,6 +136,7 @@ for p in prods:
     names = [o.findtext('name') or '' for o in f]
     real = [o for o in f if not is_print_sku(o.findtext('name') or '')] or f
     pt = max(set(o.findtext('product_type') or '' for o in f), key=lambda t: sum(1 for o in f if o.findtext('product_type') == t))
+    pt = KAT_ALIAS.get(pt.strip(), pt)   # adSystems nye kategorinavn -> navnene resten av importen kjenner
     weights = [float(o.attrib.get('weight') or 0) for o in real if float(o.attrib.get('weight') or 0) > 0]
     ean = next((a.text.strip() for o in f for a in o.findall('attrs/a') if a.attrib.get('name') == 'EAN' and (a.text or '').strip()), '')
     # bilder: hovedbilde fra første ekte SKU først, deretter resten
