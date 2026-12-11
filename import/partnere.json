@@ -1,0 +1,22 @@
+{
+ "_kommentar": "Hvilken produktpartner som vises i bunnlinjen på hver side. Kjør: python3 import/sett-partnere.py. Ny partner = ny linje under «partnere» + sidene den gjelder under «sider». Første treff i «sider» vinner; sider uten treff er nøytrale (ingen partnerlogo).",
+ "partnere": {
+  "adsystem": {"logo": "logo-adsystem-powered.png", "alt": "Powered by adsystem", "hoyde": 23},
+  "standon":  {"logo": "logo-standon-floor.svg", "alt": "Stand-ON Floor", "hoyde": 17}
+ },
+ "sider": [
+  {"sti": "index.html", "vis": ["adsystem", "standon"], "tittel": "Våre partnere:"},
+  {"sti": "messegulv/", "vis": ["standon"]},
+  {"sti": "butikk.html", "vis": ["adsystem"]},
+  {"sti": "produkt.html", "vis": ["adsystem"]},
+  {"sti": "messevegger/", "vis": ["adsystem"]},
+  {"sti": "messebord-og-disker/", "vis": ["adsystem"]},
+  {"sti": "lyskasser-og-tekstilrammer/", "vis": ["adsystem"]},
+  {"sti": "utendors-og-telt/", "vis": ["adsystem"]},
+  {"sti": "rollups/", "vis": ["adsystem"]},
+  {"sti": "messestand/", "vis": ["adsystem"]},
+  {"sti": "messemobler/", "vis": ["adsystem"]},
+  {"sti": "brosjyrestativ-og-skilt/", "vis": ["adsystem"]},
+  {"sti": "tilbehor/", "vis": ["adsystem"]}
+ ]
+}
