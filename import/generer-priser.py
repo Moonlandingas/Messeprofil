@@ -23,8 +23,12 @@ def main():
     b = open(os.path.join(ROOT, 'butikk.html'), encoding='utf-8').read()
     navn = {str(p[0]): p[1] for p in json.loads(re.search(r'const PRODS\s*=\s*(\[.*?\]);', b, re.S).group(1))}
 
+    oppsett = json.load(open(os.path.join(IMP, 'priser-oppsett.json'), encoding='utf-8'))
+    til_salg = set(oppsett.get('kategorier_til_salg') or [])
     priser, uten = collections.defaultdict(list), []
     for v in pl['varer']:
+        if til_salg and v['Kategori'] not in til_salg:
+            continue
         g = sku_gruppe.get(str(v['HUB-ID']))
         wps = [w for w in gruppe_wp.get(g, []) if w in navn] if g else []
         if len(wps) > 1:

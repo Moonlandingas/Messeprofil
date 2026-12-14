@@ -1,0 +1,7 @@
+{
+ "_kommentar": "Hvilke kategorier fra prislisten som kan kjøpes direkte i nettbutikken. Øvrige varer beholder «Be om pris». Bestemt av Christian/Even 14.12.2026: kun beachflagg og roll-ups i første runde.",
+ "kategorier_til_salg": [
+  "Beachflagg",
+  "Rollup og bannerstativ"
+ ]
+}
